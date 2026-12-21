@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeCore · TCX/USD</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 36 36" width="33" height="33" aria-hidden="true"><path fill="#65e1c4" d="M1 7h34l-5 7H18L7 31H0l11-17H5z"/><path fill="#49a7ff" d="M21 17h9L20 31h-9z"/></svg>TradeCore</div>
+<span class="tag">PAPER TRADING</span>
+<nav class="options" id="pages"><button class="on" data-page="trade">Trading</button><button data-page="pricing">Options lab</button><button data-page="nodes">Engine</button></nav><div class="push"></div><span id="live">Connecting</span><button id="halt">Halt trading</button></header>
+<main>
+<div class="markets"><nav id="symbols" aria-label="Markets">
+<button class="selected" data-symbol="TCX">TCX <span>—</span></button>
+<button data-symbol="NVA">NVA <span>—</span></button>
+<button data-symbol="ORB">ORB <span>—</span></button>
+</nav>
+<div class="totals"><span>Portfolio P&amp;L <b id="total">—</b></span><span>Gross exposure <b id="gross">—</b></span></div></div>
+<section class="stats">
+<div class="instrument"><span class="coin">T</span><div><strong><span class="symbol">TCX</span><span>/USD</span></strong><small>Simulated market</small></div></div>
+<div><small>Last price</small><b id="last">—</b></div><div><small>5m change</small><b id="change">—</b></div>
+<div><small>5m high</small><b id="high">—</b></div><div><small>5m low</small><b id="low">—</b></div><div><small>Session volume</small><b id="volume">—</b></div>
+</section>
+<div id="trade" class="grid">
+<section class="chart"><div class="bar"><h2>Price chart</h2><div class="push"></div><div class="options" id="frames"><button class="on" data-step="10">10s</button><button data-step="30">30s</button><button data-step="60">1m</button></div></div>
+<div id="ohlc"></div><div class="plot"><canvas id="plot" aria-label="TCX candlestick chart with trade volume"></canvas></div></section>
+<section class="book"><div class="bar"><h2>Order book</h2><div class="push"></div><span><span class="symbol">TCX</span> / USD</span></div>
+<div class="depth labels"><span>Price (USD)</span><span>Size</span><span>Total</span></div>
+<div id="asks"></div><div class="mid"><b id="mark"></b><span id="spread"></span></div><div id="bids"></div></section>
+<section class="ticket"><div class="bar"><h2>Place order</h2></div>
+<form id="ticket">
+<div id="sides" class="options"><button type="button" class="on" data-side="buy">Buy</button><button type="button" data-side="sell">Sell</button></div>
+<div id="types" class="tabs"><button type="button" class="on" data-type="limit">Limit</button><button type="button" data-type="market">Market</button></div>
+<label for="price">Price <span id="priceHint"></span></label>
+<div class="field"><input id="price" required type="number" min="0.01" step="0.01" max="1000000"><span>USD</span></div>
+<label for="qty">Quantity</label><div class="field"><input id="qty" required type="number" value="10" min="1" max="250" step="1"><span class="symbol">TCX</span></div>
+<div class="line">Est. value <b id="value">—</b></div>
+<button class="submit" id="submit" disabled>Buy TCX</button>
+</form></section>
+<section class="activity"><div class="tabs" id="views"><button class="on" data-view="tape">Market trades</button><button data-view="orders" id="open">Open orders</button><button data-view="personal">My fills</button><button data-view="portfolio">Portfolio</button></div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></section>
+<section class="risk"><div class="bar"><h2>Position & risk</h2><div class="push"></div><span id="riskStatus"></span></div>
+<div class="details">
+<div class="line">Net position <b id="position"></b></div>
+<div class="line">Instrument P&amp;L <b id="pnl"></b></div>
+<div class="line">Position reserved <b id="reserved"></b></div>
+<div class="meter"><div id="fill"></div></div>
+<div class="line">Order limit <b>250 <span class="symbol">TCX</span></b></div><div class="line">Notional limit <b>$25,000</b></div>
+</div></section>
+</div>
+<div id="pricing" hidden>
+<section class="model">
+<div class="bar"><h2>European options</h2><div class="push"></div><span>Black–Scholes–Merton</span></div>
+<form id="inputs">
+<label>Contract<select name="kind"><option value="call">Long call</option><option value="put">Long put</option></select></label>
+<label>Strike ($)<input name="strike" type="number" required min="0.01" max="1000000" step="0.01"></label>
+<label>Days left<input name="days" type="number" required min="0" max="3650" value="30"></label>
+<label>Volatility (%)<input name="vol" type="number" required min="0" max="500" step="0.1" value="25"></label>
+<label>Rate (%)<input name="rate" type="number" required min="-25" max="100" step=".01" value="4"></label>
+<label>Yield (%)<input name="yield" type="number" required min="0" max="100" step=".01" value="0"></label>
+<button type="button" id="atm">At the money</button>
+</form>
+<div id="modelError" role="status" hidden></div></section>
+<div class="modelGrid" id="analysis">
+<section class="pay"><div class="bar"><h2 id="contract"></h2><div class="push"></div><span id="modelSpot"></span></div>
+<div class="quoteRow"><div><small>Premium</small><b id="premium"></b></div><div><small>Break-even at expiry</small><b id="even"></b></div><div><small>Max loss</small><b id="loss"></b></div></div>
+<div class="legend"><span>Today</span><span>At expiry</span><small>Profit per unit ($)</small></div>
+<svg id="curve" role="img" aria-label="Long option profit today and at expiry against underlying price" viewBox="0 0 720 258"></svg>
+<div class="greeks" id="greeks"></div>
+</section>
+<section class="chain"><div class="bar"><h2>Model prices</h2><div class="push"></div><span>Choose a strike</span></div><table><thead><tr><th>Call ($)</th><th>Strike ($)</th><th>Put ($)</th></tr></thead><tbody id="strikes"></tbody></table></section>
+</div>
+<p class="help">Hypothetical long position, one unit. Premium uses the live reference price and fixed time to expiry. Rates and dividend yields are annual and continuously compounded. Greeks are unavailable at expiry or zero volatility. No orders are submitted here.</p>
+</div>
+<div id="nodes" hidden>
+<section><div class="bar"><h2>Matching services</h2><div class="push"></div><span id="engineName"></span></div>
+<div class="nodeGrid" id="workers"></div></section>
+<section><div class="bar"><h2>Journal &amp; recovery</h2></div><div class="quoteRow" id="journal"></div>
+<p class="help">Each book has one writer. The gateway commits a market update after all participating workers respond. If a connection fails, the gateway rolls back and reconstructs all books from the SQLite journal. Times show the most recent worker request, including network and serialization.</p></section>
+</div>
+<div class="telemetry"><span id="engine"></span>
+<span id="transport">Connecting</span>
+<span title="Committed journal entries, including seeded market batches">Journal <b id="seq">—</b></span>
+<span title="All trades across the three instruments">Trades <b id="trades">—</b></span>
+<span title="95th percentile from validation and matching through SQLite commit, last 300 updates since start">Commit p95 <b id="latency">—</b></span>
+<span title="Invalid commands in this server session">Rejected <b id="rejected">—</b></span>
+</div>
+<footer>Fictional instruments and simulated funds only.<span>TradeCore &nbsp; / &nbsp; Local session</span></footer>
+</main>
+<div id="notice" role="status" hidden></div>
+<script src="/options.js"></script>
+<script src="/app.js"></script>
+</body></html>

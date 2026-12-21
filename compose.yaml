@@ -1,0 +1,48 @@
+name: tradecore
+x-node: &node
+  build:
+    context: .
+    target: node
+  environment:
+    TRADECORE_TOKEN: ${TRADECORE_TOKEN:?Run python cluster.py up}
+  networks: [books]
+  restart: on-failure:3
+  read_only: true
+  cap_drop: [ALL]
+services:
+  tcx:
+    <<: *node
+    command: ["TCX","service"]
+  nva:
+    <<: *node
+    command: ["NVA","service"]
+  orb:
+    <<: *node
+    command: ["ORB","service"]
+  gateway:
+    build:
+      context: .
+      target: gateway
+    command: ["--port","${TC_PORT:-8765}"]
+    depends_on: [tcx, nva, orb]
+    restart: on-failure:3
+    networks: [books, default]
+    ports: ["127.0.0.1:${TC_PORT:-8765}:${TC_PORT:-8765}"]
+    volumes: ["journal:/data"]
+    environment:
+      TRADECORE_BIND: 0.0.0.0
+      TRADECORE_TOKEN: ${TRADECORE_TOKEN:?Run python cluster.py up}
+      TRADECORE_TCX: tcx:9130
+      TRADECORE_NVA: nva:9130
+      TRADECORE_ORB: orb:9130
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:${TC_PORT:-8765}/state',timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+volumes:
+  journal:
+networks:
+  books:
+    internal: true
